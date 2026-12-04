@@ -1,0 +1,12 @@
+
+# AOB private notes (personal)
+AOB/
+
+# local env / secrets
+.env.local
+.env
+cache/*
+!cache/.gitkeep
+.DS_Store
+logs/*
+!logs/.gitkeep

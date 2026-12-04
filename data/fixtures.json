@@ -1,0 +1,70 @@
+{
+  "_note": "Fictional demo material. These are not news reports.",
+  "jokes": [
+    {"id": "demo-money-01", "category": "money", "setup": "My grocery store now offers financing.", "punchline": "I put down 20% on an avocado.", "effect": "rimshot"},
+    {"id": "demo-money-02", "category": "money", "setup": "I finally made a budget for this month.", "punchline": "It lasted longer than the milk, but not by much.", "effect": "laugh"},
+    {"id": "demo-money-03", "category": "money", "setup": "Prices went up so fast at the coffee shop", "punchline": "my latte now comes with a mortgage broker.", "effect": "rimshot"},
+
+    {"id": "demo-traffic-01", "category": "traffic", "setup": "My GPS said I'd be home in twenty minutes.", "punchline": "That was three birthdays ago.", "effect": "rimshot"},
+    {"id": "demo-traffic-02", "category": "traffic", "setup": "The city fixed the pothole on my street.", "punchline": "Now it's a pothole with a plaque.", "effect": "laugh"},
+    {"id": "demo-traffic-03", "category": "traffic", "setup": "Traffic was so slow this morning", "punchline": "a jogger passed me and asked if I needed a ride.", "effect": "rimshot"},
+
+    {"id": "demo-tech-01", "category": "tech", "setup": "AI saves me hours every day.", "punchline": "I spend those hours explaining what I wanted.", "effect": "rimshot"},
+    {"id": "demo-tech-02", "category": "tech", "setup": "My phone installed an update overnight.", "punchline": "Now it's faster at telling me the battery is low.", "effect": "laugh"},
+    {"id": "demo-tech-03", "category": "tech", "setup": "I asked my smart speaker to dim the lights.", "punchline": "It said 'Done' and ordered forty candles.", "effect": "rimshot"},
+
+    {"id": "demo-work-01", "category": "work", "setup": "My boss said we're like a family.", "punchline": "That's why I need therapy after every holiday.", "effect": "rimshot"},
+    {"id": "demo-work-02", "category": "work", "setup": "We had a meeting to reduce the number of meetings.", "punchline": "It went so well we scheduled a follow-up.", "effect": "laugh"},
+    {"id": "demo-work-03", "category": "work", "setup": "My calendar is so full", "punchline": "my lunch break now has its own agenda and a dial-in number.", "effect": "rimshot"},
+
+    {"id": "demo-politics-01", "category": "politics", "setup": "The government simplified the tax form.", "punchline": "The instructions are now only 97 pages.", "effect": "rimshot"},
+    {"id": "demo-politics-02", "category": "politics", "setup": "I went to renew my license at nine in the morning.", "punchline": "By the time they called my number, my photo was out of date.", "effect": "laugh"},
+    {"id": "demo-politics-03", "category": "politics", "setup": "I filled out a form to request a different form.", "punchline": "They said I needed the form first.", "effect": "rimshot"},
+
+    {"id": "demo-daily-01", "category": "daily", "setup": "I spent forty dollars more to get free shipping.", "punchline": "I'm basically a financial genius.", "effect": "rimshot"},
+    {"id": "demo-daily-02", "category": "daily", "setup": "I have so many streaming subscriptions", "punchline": "I need a subscription to remember my passwords.", "effect": "laugh"},
+    {"id": "demo-daily-03", "category": "daily", "setup": "The self-checkout told me there's an unexpected item in the bagging area.", "punchline": "Same. That's how I describe myself at parties.", "effect": "rimshot"}
+  ],
+  "comebacks": {
+    "laugh": [
+      "Thank you! Please tell my landlord I'm funny, he thinks I'm just late.",
+      "You laughed! I'm writing this down. In pen.",
+      "Easy, easy. Save some laughter, it's the only thing that hasn't gone up in price."
+    ],
+    "applause": [
+      "Applause! I'd bow, but my back is on a payment plan.",
+      "Thank you. I'll split this applause with my writers. Well, with the AI.",
+      "Keep clapping, it's cheaper than a gym membership."
+    ],
+    "boo": [
+      "Fair. That joke was beta software. Please file a bug report.",
+      "Boo accepted. I'll forward it to my manager, who is also me.",
+      "Tough crowd. Good. I came here for honest feedback, I get enough fake applause from my smart speaker."
+    ],
+    "crickets": [
+      "Ah, crickets. At least someone in this room is making noise.",
+      "That silence was so loud my noise-cancelling headphones applied for overtime.",
+      "Crickets. The only audience that never asks for a refund."
+    ],
+    "rimshot": [
+      "Thank you, drummer! He works for exposure. Mostly to my jokes.",
+      "The drummer gets it. The drummer always gets it.",
+      "Badum-tss. My drummer charges by the punchline, so please laugh harder."
+    ],
+    "silence": [
+      "Thoughtful silence. I'll pretend you're still processing the genius.",
+      "Okay, a quiet crowd. I respect that. You're saving energy, smart with these prices.",
+      "Silence. Like my bank account notifications. Moving on."
+    ],
+    "none": [
+      "No reaction yet. I'll assume you're thinking about it, and I'll keep going.",
+      "I didn't catch a reaction, so let's call that one a work in progress."
+    ]
+  },
+  "intros": {
+    "standup":  "Good evening and welcome to NewsFlip! Tonight's topic: {topic}.",
+    "deadpan":  "Welcome to NewsFlip. Tonight we discuss {topic}. Try to contain your excitement.",
+    "anchor":   "Breaking news from the NewsFlip studio. Our top story tonight: {topic}.",
+    "sports":   "And we are LIVE at the NewsFlip arena! Today's matchup: you versus {topic}!"
+  }
+}
