@@ -74,5 +74,6 @@ Anthropic joke writer (no key), a person actually talking to the live agent end 
 
 ## Git
 
-Not a git repo yet. If initialized: author `Ahmet Basar <9959180+aobasar@users.noreply.github.com>`
-(never the real email); ask before committing.
+Private repo: https://github.com/aobasar/NewsFlip (branch `main`, remote over SSH).
+Author `Ahmet Basar <9959180+aobasar@users.noreply.github.com>` (never the real email); ask before committing
+or pushing. `.claude-sessions` and `.devserver` are excluded locally in `.git/info/exclude`.
