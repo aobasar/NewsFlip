@@ -10,3 +10,6 @@ cache/*
 .DS_Store
 logs/*
 !logs/.gitkeep
+
+# archives (backups, moves) never go to GitHub
+*.zip
