@@ -34,8 +34,7 @@ a { color: inherit; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 8px; }
 
 .app {
-  height: 100vh;
-  min-height: 640px;
+  min-height: max(640px, 100vh); /* fills the window, and grows (page scrolls) when the side column needs more room */
   display: grid;
   grid-template-rows: auto 1fr auto auto;
   max-width: 1600px;
@@ -76,8 +75,11 @@ a { color: inherit; }
   border-radius: var(--radius);
   padding: clamp(14px, 2vh, 22px) 22px;
 }
-.side { display: grid; grid-template-rows: auto auto 1fr; gap: var(--gap); min-height: 0; min-width: 0; }
+.side { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; min-width: 0; }
 .side .panel { min-width: 0; }
+/* spare height on tall windows goes to the buttons, not to an empty bottom card */
+.side .panel:not(.bottom-card) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.side .topics, .side .reactions { flex: 1; grid-auto-rows: 1fr; }
 h2 { margin: 0; font-size: clamp(17px, 2.2vh, 20px); font-weight: 700; }
 .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: .28em; text-transform: uppercase; }
 
@@ -135,10 +137,38 @@ h2 { margin: 0; font-size: clamp(17px, 2.2vh, 20px); font-weight: 700; }
 .phases li.done { color: var(--muted); border-color: #6b3a3a; }
 .phases li.active { color: var(--text); border-color: var(--red); }
 
+/* Hints: after Start the phase words and option pills fade out (the lines stay, so the punchline isn't announced).
+   Hover or keyboard focus brings them back; app.js sets data-hints. Touch screens keep the pills (no hover),
+   and a tap on the phase lines shows the words for a moment. */
+.phases { padding: 6px 12px; margin: -2px 0 -6px; }
+.app[data-hints="0"] .phases:not(:hover):not(.peek) li { color: transparent; transition: color .8s ease 1s, border-color .2s; }
+.app[data-hints="0"] .phases:hover li, .app[data-hints="0"] .phases.peek li { transition: color .3s, border-color .2s; }
+@media (hover: hover) {
+  .app[data-hints="0"] .options:not(:hover):not(:focus-within) .check { opacity: 0; transition: opacity .8s ease 1s; }
+  .app[data-hints="0"] .options:hover .check, .app[data-hints="0"] .options:focus-within .check { opacity: 1; transition: opacity .3s; }
+}
+
 .status-line { margin: clamp(6px, 1.4vh, 14px) 0 clamp(6px, 1.2vh, 12px); color: var(--muted); font-size: 12px; letter-spacing: .26em; text-transform: uppercase; min-height: 1.2em; }
 .app[data-state="error"] .status-line { color: var(--red-2); letter-spacing: .05em; text-transform: none; font-size: 14px; }
 
 .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* Static demo: "Talk live" is a joke button (the live agent costs AI credits). */
+.liveoff { position: relative; display: inline-flex; }
+.btn-liveoff { opacity: .75; border-style: dashed; }
+.btn-liveoff:hover, .btn-liveoff:focus-visible { opacity: 1; }
+.btn-liveoff.nope { animation: liveoff-nope .45s ease; }
+@keyframes liveoff-nope { 20% { transform: translateX(-5px) rotate(-3deg); } 40% { transform: translateX(5px) rotate(3deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.liveoff-tip {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translate(-50%, 4px);
+  width: max-content; max-width: min(300px, 80vw); padding: 8px 12px; border-radius: 10px;
+  background: #f4c461; color: #1a1408; font-size: 13px; font-weight: 600; line-height: 1.35; text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); opacity: 0; pointer-events: none; z-index: 30;
+  transition: opacity .2s, transform .2s;
+}
+.liveoff-tip::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: #f4c461; }
+.liveoff:hover .liveoff-tip, .btn-liveoff:focus-visible + .liveoff-tip, .liveoff-tip.say { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .btn-liveoff.nope { animation: none; } .liveoff-tip { transition: none; } }
 .btn {
   border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 14px;
   padding: clamp(9px, 1.4vh, 13px) 20px; font-weight: 700; font-size: 16px; cursor: pointer;
@@ -151,11 +181,38 @@ h2 { margin: 0; font-size: clamp(17px, 2.2vh, 20px); font-weight: 700; }
 .btn-primary:hover:not(:disabled) { background: var(--red-2); border-color: var(--red-2); }
 #btnLive[aria-pressed="true"] { background: #13301f; border-color: var(--green); color: #c9f5dc; }
 
-.options { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: clamp(8px, 1.4vh, 14px); font-size: 13px; color: var(--muted); }
-.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.check input { accent-color: var(--red); width: 16px; height: 16px; }
-.slider { display: inline-flex; align-items: center; gap: 6px; }
-.slider input { width: 84px; accent-color: var(--red); }
+.options { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: clamp(8px, 1.4vh, 14px); font-size: 13px; color: var(--muted); }
+.sliders { flex-basis: 100%; display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+/* Options as on/off pills (the real checkbox stays in place, invisible, for keyboard and screen readers). */
+.check {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+  padding: 4px 10px 4px 9px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2);
+  color: var(--dim); font-size: 12px; font-weight: 600; transition: color .15s, border-color .15s, background .15s;
+}
+.check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.check::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); transition: background .15s, box-shadow .15s; }
+.check:hover { border-color: #55555f; color: var(--muted); }
+.check:has(input:checked) { color: var(--text); border-color: var(--red); background: rgba(216, 69, 60, .12); }
+.check:has(input:checked)::before { background: var(--red-2); box-shadow: 0 0 6px var(--red); }
+.check:has(input:focus-visible) { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* Volume sliders as slim progress bars: the red fill follows the value (--p is set by app.js). */
+.slider { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.slider input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 92px; height: 6px; margin: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(90deg, var(--red) 0 var(--p, 50%), var(--line-2) var(--p, 50%) 100%);
+}
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; border: 0;
+  background: #fff; box-shadow: 0 0 0 3px rgba(216, 69, 60, .35); transition: box-shadow .15s;
+}
+.slider input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 3px rgba(216, 69, 60, .35);
+}
+.slider input[type="range"]::-moz-range-track { background: transparent; }
+.slider input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(216, 69, 60, .45); }
+.slider input[type="range"]:hover::-moz-range-thumb { box-shadow: 0 0 0 6px rgba(216, 69, 60, .45); }
+.slider-val { min-width: 3.2ch; font-size: 11.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
 
 /* -------------------------------------------------------------- topics */
 .topics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
@@ -185,29 +242,35 @@ h2 { margin: 0; font-size: clamp(17px, 2.2vh, 20px); font-weight: 700; }
 
 /* ------------------------------------------------- style + QR card */
 .bottom-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.style-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
+.style-box { display: flex; flex-direction: column; gap: 10px; min-width: 170px; flex: 1; }
 #styleSelect {
-  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px;
-  padding: 9px 12px; font-size: 15px; width: 100%; max-width: 240px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; color-scheme: dark;
+  background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f4c461' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 1px solid var(--line-2); border-radius: 12px; color: var(--text);
+  padding: 10px 40px 10px 14px; font-size: 15px; font-weight: 600; width: 100%; max-width: 240px; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
 }
-.providers { list-style: none; padding: 0; margin: 0; display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--dim); }
+#styleSelect:hover { border-color: #55555f; background-color: #222228; }
+#styleSelect:focus-visible { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(244, 196, 97, .18); }
+#styleSelect option { background: var(--panel-2); color: var(--text); }
+.providers { list-style: none; padding: 0; margin: 0; display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--dim); }
 .providers li::before { content: "○ "; }
 .providers li[data-on="1"] { color: var(--green); }
 .providers li[data-on="1"]::before { content: "● "; }
 
-.qr { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; max-width: 58%; padding: 8px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel-2); }
+.qr { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; max-width: 58%; padding: 8px 16px 8px 8px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel-2); transition: border-color .2s; }
 .qr:hover { border-color: #55555f; }
-.qr-code { width: clamp(76px, 11vh, 104px); aspect-ratio: 1; background: #fff; border-radius: 8px; padding: 5px; }
+.qr-code { width: clamp(68px, 9.5vh, 88px); aspect-ratio: 1; background: #fff; border-radius: 8px; padding: 5px; }
 .qr-code svg, .qr-code img { width: 100%; height: 100%; display: block; }
-.qr-text { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
-.qr-text strong { color: var(--text); font-size: 14px; }
-.qr-text code { font-size: 10.5px; color: var(--yellow); word-break: break-all; }
+.qr-text { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); min-width: 0; }
+.qr-text strong { color: var(--text); font-size: 15px; }
+.qr-text code { margin-top: 2px; font: 600 12px/1.3 inherit; font-family: inherit; color: var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ------------------------------------------------------- ticker/footer */
 .ticker { display: flex; align-items: center; background: var(--red); color: #fff; font-weight: 800; font-size: 14px; letter-spacing: .06em; overflow: hidden; height: clamp(32px, 4.4vh, 40px); }
 .ticker-label { padding: 0 18px 0 24px; white-space: nowrap; background: #b8342d; height: 100%; display: flex; align-items: center; }
 .ticker-track { flex: 1; overflow: hidden; white-space: nowrap; }
-.ticker-move { display: inline-block; padding-left: 100%; animation: ticker 38s linear infinite; text-transform: uppercase; }
+.ticker-move { display: inline-block; text-transform: uppercase; will-change: transform, opacity; } /* moved by app.js */
 .ticker-move a { text-decoration: none; }
 .ticker-move a:hover { text-decoration: underline; }
 .footer { display: flex; justify-content: space-between; gap: 16px; padding: 9px 26px; color: var(--dim); font-size: 12.5px; border-top: 1px solid var(--line); }
@@ -218,11 +281,17 @@ h2 { margin: 0; font-size: clamp(17px, 2.2vh, 20px); font-weight: 700; }
 @keyframes pulse { 50% { opacity: .65 } }
 @keyframes pop { from { transform: scale(.92); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes glow { 50% { border-color: var(--yellow) } }
-@keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-100%) } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .ticker-move { padding-left: 0; }
+  .ticker-move { transform: none !important; opacity: 1 !important; }
+}
+
+/* ------------------------------------------- small laptops: QR card under the style picker */
+@media (max-width: 1599px) { /* below the 1600px max layout width the style box gets too narrow for both */
+  .bottom-card { flex-direction: column; align-items: stretch; }
+  .qr { max-width: none; }
+  #styleSelect { max-width: none; }
 }
 
 /* ------------------------------------------- narrow screens (phones) */
@@ -242,3 +311,10 @@ h2 { margin: 0; font-size: clamp(17px, 2.2vh, 20px); font-weight: 700; }
   .topics, .reactions { grid-template-columns: repeat(2, 1fr); }
   .options .slider { display: none; }
 }
+
+/* ------------------------------------------- judges' access code (public server) */
+.access { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.access-row { display: flex; gap: 6px; }
+.access-row input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font: inherit; }
+.access-row .btn { padding: 7px 12px; }
+.access-msg { font-size: 12px; color: var(--muted); min-height: 1em; }

@@ -13,3 +13,14 @@ logs/*
 
 # archives (backups, moves) never go to GitHub
 *.zip
+
+# build output (scripts/build-demo.php, videos) — rebuilt, not versioned
+dist/
+
+# private local notes for Claude, session files
+CLAUDE.local.md
+.claude-sessions
+.devserver
+
+# photo of people (Ahmet & Cesar): public only with both OKs
+video-src/**/team-photo.*

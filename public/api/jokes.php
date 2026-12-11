@@ -1,5 +1,6 @@
 <?php
-// POST /api/jokes.php {category, style, exclude:[jokeIds]} — next joke.
+// POST /api/jokes.php {category, style, exclude:[jokeIds], prev?: jokeId} — next joke.
+// With prev (a joke this server wrote earlier in the session) the joke also carries a spoken segue.
 // Order of preference: AI joke about a real article > AI topic joke > fictional fixture.
 require_once __DIR__ . '/../../lib/providers.php';
 require_method('POST');
@@ -9,6 +10,9 @@ $category = pick($in, 'category', array_keys(NF_CATEGORIES), '');
 if ($category === '') json_error('bad_category', 'Unknown category.');
 $style = pick($in, 'style', array_keys(NF_STYLES), 'standup');
 $exclude = array_values(array_filter((array)($in['exclude'] ?? []), fn($x) => is_string($x) && strlen($x) < 64));
+nf_session();
+$prevId = is_string($in['prev'] ?? null) ? $in['prev'] : '';
+$previous = $_SESSION['jokes'][$prevId] ?? null; // only jokes this server produced
 
 $ps = provider_status();
 $status = [
@@ -37,7 +41,7 @@ if ($ps['llm'] && !$budgetNote) {
     try {
         // Try up to two articles (the model may reject one as unsuitable), then a generic topic joke.
         foreach (array_merge(array_slice($candidates, 0, 2), [null]) as $article) {
-            $out = llm_joke($category, $style, $article, $recentSetups);
+            $out = llm_joke($category, $style, $article, $recentSetups, $previous);
             if ($article) $usedArticles[] = $article['id'];
             if (!$out['eligible']) continue;
             $joke = [
@@ -50,6 +54,8 @@ if ($ps['llm'] && !$budgetNote) {
                 ] : null,
                 'sourceSummary' => $out['sourceSummary'],
                 'setup' => $out['setup'], 'punchline' => $out['punchline'], 'effect' => $out['effect'], 'satire' => true,
+                'segue' => $previous ? clamp_text((string)($out['segue'] ?? ''), 120) : '',
+                'tone' => in_array($out['tone'] ?? null, NF_TONES, true) ? $out['tone'] : 'surprised',
                 'note' => $article ? 'Satire based on a real article. Facts are in the source link.' : 'AI-written topic joke, no news source.',
             ];
             if (!$article && $status['news'] === 'live') $status['news'] = 'articles rejected as unsuitable';
@@ -67,8 +73,11 @@ if (!$joke) {
     $joke = fixture_joke($category, $exclude);
     nf_session();
 }
+if ($previous && trim((string)($joke['segue'] ?? '')) === '') $joke['segue'] = fixture_segue($style, ($previous['category'] ?? $category) !== $category);
+$joke['segue'] ??= '';
 $joke['providers'] = $status;
 $joke['style'] = $style;
-$_SESSION['jokes'][$joke['id']] = ['setup' => $joke['setup'], 'punchline' => $joke['punchline'], 'category' => $category];
+$_SESSION['jokes'][$joke['id']] = ['setup' => $joke['setup'], 'punchline' => $joke['punchline'], 'segue' => $joke['segue'],
+    'tone' => $joke['tone'] ?? 'surprised', 'category' => $category];
 $_SESSION['jokes'] = array_slice($_SESSION['jokes'], -30, null, true);
 json_out($joke);

@@ -1,29 +1,150 @@
 {
   "_note": "Fictional demo material. These are not news reports.",
   "jokes": [
-    {"id": "demo-money-01", "category": "money", "setup": "My grocery store now offers financing.", "punchline": "I put down 20% on an avocado.", "effect": "rimshot"},
-    {"id": "demo-money-02", "category": "money", "setup": "I finally made a budget for this month.", "punchline": "It lasted longer than the milk, but not by much.", "effect": "laugh"},
-    {"id": "demo-money-03", "category": "money", "setup": "Prices went up so fast at the coffee shop", "punchline": "my latte now comes with a mortgage broker.", "effect": "rimshot"},
-
-    {"id": "demo-traffic-01", "category": "traffic", "setup": "My GPS said I'd be home in twenty minutes.", "punchline": "That was three birthdays ago.", "effect": "rimshot"},
-    {"id": "demo-traffic-02", "category": "traffic", "setup": "The city fixed the pothole on my street.", "punchline": "Now it's a pothole with a plaque.", "effect": "laugh"},
-    {"id": "demo-traffic-03", "category": "traffic", "setup": "Traffic was so slow this morning", "punchline": "a jogger passed me and asked if I needed a ride.", "effect": "rimshot"},
-
-    {"id": "demo-tech-01", "category": "tech", "setup": "AI saves me hours every day.", "punchline": "I spend those hours explaining what I wanted.", "effect": "rimshot"},
-    {"id": "demo-tech-02", "category": "tech", "setup": "My phone installed an update overnight.", "punchline": "Now it's faster at telling me the battery is low.", "effect": "laugh"},
-    {"id": "demo-tech-03", "category": "tech", "setup": "I asked my smart speaker to dim the lights.", "punchline": "It said 'Done' and ordered forty candles.", "effect": "rimshot"},
-
-    {"id": "demo-work-01", "category": "work", "setup": "My boss said we're like a family.", "punchline": "That's why I need therapy after every holiday.", "effect": "rimshot"},
-    {"id": "demo-work-02", "category": "work", "setup": "We had a meeting to reduce the number of meetings.", "punchline": "It went so well we scheduled a follow-up.", "effect": "laugh"},
-    {"id": "demo-work-03", "category": "work", "setup": "My calendar is so full", "punchline": "my lunch break now has its own agenda and a dial-in number.", "effect": "rimshot"},
-
-    {"id": "demo-politics-01", "category": "politics", "setup": "The government simplified the tax form.", "punchline": "The instructions are now only 97 pages.", "effect": "rimshot"},
-    {"id": "demo-politics-02", "category": "politics", "setup": "I went to renew my license at nine in the morning.", "punchline": "By the time they called my number, my photo was out of date.", "effect": "laugh"},
-    {"id": "demo-politics-03", "category": "politics", "setup": "I filled out a form to request a different form.", "punchline": "They said I needed the form first.", "effect": "rimshot"},
-
-    {"id": "demo-daily-01", "category": "daily", "setup": "I spent forty dollars more to get free shipping.", "punchline": "I'm basically a financial genius.", "effect": "rimshot"},
-    {"id": "demo-daily-02", "category": "daily", "setup": "I have so many streaming subscriptions", "punchline": "I need a subscription to remember my passwords.", "effect": "laugh"},
-    {"id": "demo-daily-03", "category": "daily", "setup": "The self-checkout told me there's an unexpected item in the bagging area.", "punchline": "Same. That's how I describe myself at parties.", "effect": "rimshot"}
+    {
+      "id": "demo-money-01",
+      "category": "money",
+      "setup": "My grocery store now offers financing.",
+      "punchline": "I put down 20% on an avocado.",
+      "effect": "rimshot",
+      "tone": "surprised"
+    },
+    {
+      "id": "demo-money-02",
+      "category": "money",
+      "setup": "I finally made a budget for this month.",
+      "punchline": "It lasted longer than the milk, but not by much.",
+      "effect": "laugh",
+      "tone": "deadpan"
+    },
+    {
+      "id": "demo-money-03",
+      "category": "money",
+      "setup": "Prices went up so fast at the coffee shop",
+      "punchline": "my latte now comes with a mortgage broker.",
+      "effect": "rimshot",
+      "tone": "excited"
+    },
+    {
+      "id": "demo-traffic-01",
+      "category": "traffic",
+      "setup": "My GPS said I'd be home in twenty minutes.",
+      "punchline": "That was three birthdays ago.",
+      "effect": "rimshot",
+      "tone": "deadpan"
+    },
+    {
+      "id": "demo-traffic-02",
+      "category": "traffic",
+      "setup": "The city fixed the pothole on my street.",
+      "punchline": "Now it's a pothole with a plaque.",
+      "effect": "laugh",
+      "tone": "mischievous"
+    },
+    {
+      "id": "demo-traffic-03",
+      "category": "traffic",
+      "setup": "Traffic was so slow this morning",
+      "punchline": "a jogger passed me and asked if I needed a ride.",
+      "effect": "rimshot",
+      "tone": "surprised"
+    },
+    {
+      "id": "demo-tech-01",
+      "category": "tech",
+      "setup": "AI saves me hours every day.",
+      "punchline": "I spend those hours explaining what I wanted.",
+      "effect": "rimshot",
+      "tone": "deadpan"
+    },
+    {
+      "id": "demo-tech-02",
+      "category": "tech",
+      "setup": "My phone installed an update overnight.",
+      "punchline": "Now it's faster at telling me the battery is low.",
+      "effect": "laugh",
+      "tone": "mischievous"
+    },
+    {
+      "id": "demo-tech-03",
+      "category": "tech",
+      "setup": "I asked my smart speaker to dim the lights.",
+      "punchline": "It said 'Done' and ordered forty candles.",
+      "effect": "rimshot",
+      "tone": "surprised"
+    },
+    {
+      "id": "demo-work-01",
+      "category": "work",
+      "setup": "My boss said we're like a family.",
+      "punchline": "That's why I need therapy after every holiday.",
+      "effect": "rimshot",
+      "tone": "whisper"
+    },
+    {
+      "id": "demo-work-02",
+      "category": "work",
+      "setup": "We had a meeting to reduce the number of meetings.",
+      "punchline": "It went so well we scheduled a follow-up.",
+      "effect": "laugh",
+      "tone": "excited"
+    },
+    {
+      "id": "demo-work-03",
+      "category": "work",
+      "setup": "My calendar is so full",
+      "punchline": "my lunch break now has its own agenda and a dial-in number.",
+      "effect": "rimshot",
+      "tone": "surprised"
+    },
+    {
+      "id": "demo-politics-01",
+      "category": "politics",
+      "setup": "The government simplified the tax form.",
+      "punchline": "The instructions are now only 97 pages.",
+      "effect": "rimshot",
+      "tone": "excited"
+    },
+    {
+      "id": "demo-politics-02",
+      "category": "politics",
+      "setup": "I went to renew my license at nine in the morning.",
+      "punchline": "By the time they called my number, my photo was out of date.",
+      "effect": "laugh",
+      "tone": "deadpan"
+    },
+    {
+      "id": "demo-politics-03",
+      "category": "politics",
+      "setup": "I filled out a form to request a different form.",
+      "punchline": "They said I needed the form first.",
+      "effect": "rimshot",
+      "tone": "surprised"
+    },
+    {
+      "id": "demo-daily-01",
+      "category": "daily",
+      "setup": "I spent forty dollars more to get free shipping.",
+      "punchline": "I'm basically a financial genius.",
+      "effect": "rimshot",
+      "tone": "mischievous"
+    },
+    {
+      "id": "demo-daily-02",
+      "category": "daily",
+      "setup": "I have so many streaming subscriptions",
+      "punchline": "I need a subscription to remember my passwords.",
+      "effect": "laugh",
+      "tone": "surprised"
+    },
+    {
+      "id": "demo-daily-03",
+      "category": "daily",
+      "setup": "The self-checkout told me there's an unexpected item in the bagging area.",
+      "punchline": "Same. That's how I describe myself at parties.",
+      "effect": "rimshot",
+      "tone": "whisper"
+    }
   ],
   "comebacks": {
     "laugh": [
@@ -62,9 +183,80 @@
     ]
   },
   "intros": {
-    "standup":  "Good evening and welcome to NewsFlip! Tonight's topic: {topic}.",
-    "deadpan":  "Welcome to NewsFlip. Tonight we discuss {topic}. Try to contain your excitement.",
-    "anchor":   "Breaking news from the NewsFlip studio. Our top story tonight: {topic}.",
-    "sports":   "And we are LIVE at the NewsFlip arena! Today's matchup: you versus {topic}!"
+    "standup": "Good evening and welcome to NewsFlip! I tell the jokes, you hit Laugh, Clap or Boo, and I pretend it doesn't hurt. Warm up those laugh muscles!",
+    "deadpan": "Welcome to NewsFlip. I will tell jokes. You will press Laugh, or Boo, or nothing at all. Please stretch your laugh muscles. Or don't.",
+    "anchor": "Breaking news from the NewsFlip studio! Our comedian is live, the jokes are unconfirmed, and your reactions decide the ratings. Laugh muscles, stand by!",
+    "sports": "And we are LIVE at the NewsFlip arena! I bring the jokes, you bring the Laugh and Boo buttons. Stretch those laugh muscles, it's game time!"
+  },
+  "segues": {
+    "standup": {
+      "next": [
+        "Alright, next one. Stay with me.",
+        "Okay, moving on before anyone writes a review.",
+        "Here's another one, and this one's been to the gym.",
+        "Speaking of things that keep me up at night...",
+        "Let's keep the momentum going."
+      ],
+      "newTopic": [
+        "Ooh, new topic! Let's see what we've got.",
+        "Topic change! I love a fresh disaster."
+      ]
+    },
+    "deadpan": {
+      "next": [
+        "Next joke. Brace yourselves. Or don't.",
+        "Moving on. As one does.",
+        "Here is another one. I'm told it's funny.",
+        "Continuing. Against all advice.",
+        "Next. Please hold your applause. Forever."
+      ],
+      "newTopic": [
+        "New topic. My excitement is barely contained.",
+        "A different topic. Same comedian. Sorry."
+      ]
+    },
+    "anchor": {
+      "next": [
+        "In other news...",
+        "This just in from the joke desk.",
+        "Developing story, stay with us.",
+        "We now go live to our next joke.",
+        "And now, a story experts are calling a joke."
+      ],
+      "newTopic": [
+        "Breaking: the topic has changed!",
+        "We interrupt this program for a brand new topic."
+      ]
+    },
+    "sports": {
+      "next": [
+        "And they're back on the field for another one!",
+        "Next play coming up, folks!",
+        "Here comes the next drive!",
+        "No timeouts left, here's the next joke!",
+        "Back to the action!"
+      ],
+      "newTopic": [
+        "Whoa, a substitution! New topic on the field!",
+        "Fresh legs, fresh topic, let's go!"
+      ]
+    }
+  },
+  "talk": {
+    "early": [
+      "Whoa, easy! I haven't even said the punchline yet.",
+      "Hold on, hold on. Save it for the punchline!",
+      "Laughing already? I love you. But wait for it.",
+      "That's a spoiler! The funny part is still coming.",
+      "Early reaction! Bold move. Let me finish first."
+    ],
+    "about": [
+      "Oh, hi! The show hasn't started yet, but I like your energy. I'm NewsFlip, an AI comedian. Pick a topic, press Start, and I turn it into a joke. You react with these buttons, and I fire back.",
+      "Pressing buttons before the show? Bold. Quick tour: pick something that annoys you, hit Start. I tell the joke, you laugh, clap or boo, and I answer. Two buddies built me in fifteen minutes, so be gentle."
+    ],
+    "outro": [
+      "That's my set! This free demo runs on eighteen pre-recorded jokes. The full version writes fresh ones from today's real headlines, and you can even talk to me live. Press Next if you want more!",
+      "And that's a wrap! You've been a great crowd. Here it's eighteen fictional jokes. The full show writes new ones from real news, and lets you heckle me live. Hit Next for an encore!"
+    ]
   }
 }

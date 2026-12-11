@@ -50,7 +50,9 @@ $agent = [
     ],
     'platform_settings' => ['auth' => [
         'enable_auth' => true,
-        'allowlist' => array_map(fn($h) => ['hostname' => $h], ['localhost', '127.0.0.1', '192.168.4.102', 'a-macbook-air.tailfd506f.ts.net']),
+        // Hosts allowed to start a conversation: AGENT_ALLOWED_HOSTS in .env.local (comma-separated), e.g. your LAN IP and Tailscale name.
+        'allowlist' => array_map(fn($h) => ['hostname' => $h],
+            array_values(array_filter(array_map('trim', explode(',', env('AGENT_ALLOWED_HOSTS', 'localhost,127.0.0.1')))))),
     ]],
 ];
 [$st, $d, $raw] = el('POST', '/v1/convai/agents/create', $agent);

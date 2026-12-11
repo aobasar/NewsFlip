@@ -7,6 +7,7 @@
 
   let ctx = null;
   let fxGain = null;
+  let duckGain = null;
   let noiseBuf = null;
   const live = new Set(); // running sources, so stopAll() can cut them
 
@@ -17,10 +18,12 @@
       ctx = new AC();
       fxGain = ctx.createGain();
       fxGain.gain.value = 0.6;
+      // duckGain lowers crowd sounds that run on into the comedian's next line.
+      duckGain = ctx.createGain();
       // A gentle limiter keeps stacked effects from clipping.
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -10;
-      fxGain.connect(comp).connect(ctx.destination);
+      fxGain.connect(duckGain).connect(comp).connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume();
     loadClips();
@@ -28,7 +31,25 @@
   }
 
   // ---- recorded clips -------------------------------------------------
-  const CLIPS = ['laugh', 'applause', 'boo', 'crickets', 'rimshot', 'drumroll', 'intro', 'silence'];
+  const CLIPS = ['laugh', 'applause', 'boo', 'crickets', 'rimshot', 'drumroll', 'intro', 'silence', 'music', 'room',
+    'chuckle-1', 'chuckle-2', 'laugh-2', 'laugh-3', 'biglaugh-1', 'biglaugh-2', 'applause-2', 'groan'];
+  // Crowd pools: play('laugh') picks one of several takes, never the same one twice in a row.
+  const POOLS = {
+    chuckle: ['chuckle-1', 'chuckle-2'],
+    laugh: ['laugh', 'laugh-2', 'laugh-3'],
+    biglaugh: ['biglaugh-1', 'biglaugh-2'],
+    applause: ['applause', 'applause-2'],
+  };
+  const FALLBACK = { chuckle: 'laugh', biglaugh: 'laugh', groan: 'boo' }; // synthetic stand-ins
+  const lastTake = {};
+  function pickTake(name) {
+    const pool = (POOLS[name] || [name]).filter((n) => buffers[n]);
+    if (!pool.length) return null;
+    let pick;
+    do pick = pool[Math.floor(Math.random() * pool.length)]; while (pool.length > 1 && pick === lastTake[name]);
+    lastTake[name] = pick;
+    return pick;
+  }
   const buffers = {};
   let loading = null;
   function loadClips() {
@@ -42,16 +63,31 @@
     ));
     return loading;
   }
-  function playClip(name) {
+  /** vary: crowd takes get ±5 % speed/pitch and a little volume change, so even a repeat sounds new. */
+  function playClip(name, vary = false, boost = 1) {
     const src = ctx.createBufferSource();
     src.buffer = buffers[name];
-    src.connect(fxGain);
+    let out = fxGain;
+    if (vary) {
+      src.playbackRate.value = 0.95 + Math.random() * 0.1;
+      out = ctx.createGain();
+      out.gain.value = (0.8 + Math.random() * 0.2) * boost;
+      out.connect(fxGain);
+    }
+    src.connect(out);
     src._t0 = ctx.currentTime + 0.01;
-    track(src, src._t0 + src.buffer.duration + 0.05);
-    return src.buffer.duration;
+    const len = src.buffer.duration / src.playbackRate.value;
+    track(src, src._t0 + len + 0.05);
+    return len;
   }
 
-  function setVolume(v) { if (fxGain) fxGain.gain.value = Math.max(0, Math.min(1, v)); }
+  const CROWD = new Set(['chuckle', 'laugh', 'biglaugh', 'applause', 'boo', 'groan']);
+
+  function setVolume(v) {
+    v = Math.max(0, Math.min(1, v));
+    if (fxGain) fxGain.gain.value = v;
+    room.volume(v * 0.3);
+  }
 
   function noise() {
     if (noiseBuf) return noiseBuf;
@@ -173,15 +209,18 @@
   };
 
   /** Play an effect. Resolves when it has finished (never rejects; effects must not block the show). */
-  function play(name) {
+  /** opts.gain: extra loudness for this play (Talk live makes the crowd a bit louder). */
+  function play(name, opts = {}) {
     return new Promise(async (resolve) => {
       try {
         if (!unlock()) return resolve();
         // Wait briefly for the first load so the first reaction isn't the synthetic version.
-        if (!buffers[name] && loading) await Promise.race([loading, new Promise((r) => setTimeout(r, 1500))]);
+        if (!pickTake(name) && loading) await Promise.race([loading, new Promise((r) => setTimeout(r, 1500))]);
+        const take = pickTake(name);
+        const synth = FX[name] || FX[FALLBACK[name]];
         let len;
-        if (buffers[name]) len = playClip(name);
-        else if (FX[name]) len = FX[name](ctx.currentTime + 0.02);
+        if (take) len = playClip(take, CROWD.has(name) || !!opts.gain, opts.gain || 1);
+        else if (synth) len = synth(ctx.currentTime + 0.02);
         else return resolve();
         setTimeout(resolve, len * 1000 + 40);
       } catch (e) {
@@ -196,5 +235,77 @@
     live.clear();
   }
 
-  window.NFAudio = { unlock, play, stopAll, setVolume, names: Object.keys(FX) };
+  // ---- looped beds: background music and audience room tone, ducked under speech ----
+  // Levels are fractions of the bed's volume. A missing file means no bed (no synthetic version).
+  function makeBed(name, base, levels) {
+    let gain = null, src = null, want = false, mode = 'full';
+    const target = () => Math.max(0.0001, base * (levels[mode] ?? 1));
+    const bed = {
+      start() {
+        want = true;
+        if (!unlock() || src) return;
+        const go = () => {
+          if (src || !want || !buffers[name]) return;
+          if (!gain) { gain = ctx.createGain(); gain.connect(ctx.destination); }
+          gain.gain.cancelScheduledValues(ctx.currentTime);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.setTargetAtTime(target(), ctx.currentTime, 0.5); // fade in
+          src = ctx.createBufferSource();
+          src.buffer = buffers[name];
+          src.loop = true;
+          src.connect(gain);
+          src.start();
+        };
+        if (buffers[name]) go(); else if (loading) loading.then(go);
+      },
+      stop(fadeMs = 900) {
+        want = false;
+        if (!src) return;
+        const old = src; src = null;
+        const t = ctx.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setTargetAtTime(0.0001, t, fadeMs / 4000);
+        old.stop(t + fadeMs / 1000 + 0.05);
+      },
+      level(m) { mode = m; if (src) gain.gain.setTargetAtTime(target(), ctx.currentTime, m === 'full' ? 0.4 : 0.1); },
+      volume(v) { base = Math.max(0, Math.min(1, v)); bed.level(mode); },
+      has: () => !!buffers[name],
+    };
+    return bed;
+  }
+  // Talk live: music only under the comedian's voice, very low, and silent while the microphone listens.
+  const music = makeBed('music', 0.35, { full: 1, crowd: 0.45, speech: 0.2, liveTalk: 0.3, liveListen: 0 });
+  const room = makeBed('room', 0.6 * 0.3, { full: 1, crowd: 1, speech: 0.6 }); // follows the FX volume
+
+  /** 'full' between lines, 'crowd' under audience sounds, 'speech' while the comedian talks.
+   *  Crowd sounds that run on into a line drop to 30 %, so they never cover the comedian. */
+  function duck(mode) {
+    music.level(mode);
+    room.level(mode);
+    if (duckGain) duckGain.gain.setTargetAtTime(mode === 'speech' ? 0.3 : 1, ctx.currentTime, mode === 'speech' ? 0.12 : 0.5);
+  }
+
+  /** Fade every running effect out over `ms`, stop them, then restore the effects volume. */
+  function fadeOut(ms = 400) {
+    if (!ctx || !fxGain || !live.size) return Promise.resolve();
+    const g = fxGain.gain;
+    const v = g.value;
+    const t = ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(v, t);
+    g.linearRampToValueAtTime(0.0001, t + ms / 1000);
+    return new Promise((resolve) => setTimeout(() => {
+      stopAll();
+      g.cancelScheduledValues(ctx.currentTime);
+      g.setValueAtTime(v, ctx.currentTime);
+      resolve();
+    }, ms + 20));
+  }
+
+  window.NFAudio = {
+    unlock, play, stopAll, fadeOut, setVolume, duck,
+    musicStart: music.start, musicStop: music.stop, setMusicVolume: music.volume, hasMusic: music.has,
+    roomStart: room.start, roomStop: room.stop, hasRoom: room.has,
+    names: Object.keys(FX),
+  };
 })();

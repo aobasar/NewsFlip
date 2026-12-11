@@ -25,6 +25,7 @@ const NF_STYLES = [
 
 const NF_REACTIONS = ['laugh', 'applause', 'boo', 'crickets', 'rimshot', 'silence', 'none'];
 const NF_EFFECTS = ['none', 'rimshot', 'laugh', 'applause', 'crickets'];
+const NF_TONES = ['surprised', 'excited', 'deadpan', 'whisper', 'mischievous']; // punchline delivery
 
 // ---------------------------------------------------------------- env
 
@@ -97,9 +98,11 @@ function provider_status(): array
     $llmReady = $llm === 'anthropic'
         ? env('ANTHROPIC_API_KEY') !== ''
         : (env('OPENAI_API_KEY') !== '' && env('LLM_MODEL') !== ''); // OpenAI has no safe default model here
-    $demoOnly = env_bool('DEMO_MODE', false);
+    $locked = !access_granted();
+    $demoOnly = env_bool('DEMO_MODE', false) || nf_static_build() || $locked;
     return [
         'demoOnly' => $demoOnly,
+        'locked'   => $locked,
         'news'     => !$demoOnly && env('NEWSAPI_KEY') !== '',
         'llm'      => !$demoOnly && $llmReady,
         'llmProvider' => $llm,
@@ -212,7 +215,7 @@ function spend_budget(string $kind, bool $soft = false): ?string
 {
     $perSession = [
         'llm'   => env_int('MAX_JOKES_PER_SESSION', 20) * 2,
-        'voice' => env_int('MAX_JOKES_PER_SESSION', 20) * 4,
+        'voice' => env_int('MAX_VOICE_LINES_PER_SESSION', 150),
         'agent' => env_int('MAX_AGENT_SESSIONS', 5),
     ][$kind];
     nf_session();
@@ -270,6 +273,60 @@ function cache_put(string $name, array $data): void
 }
 
 // ------------------------------------------------------------- misc
+
+// ----------------------------------------------------- public hosting
+
+/** True while scripts/build-demo.php renders the static, key-free demo page. */
+function nf_static_build(): bool
+{
+    return getenv('NF_STATIC_BUILD') === '1';
+}
+
+/**
+ * ACCESS_CODE set (for a public server): paid features (AI, voice, news, live talk) only work in browsers
+ * that entered the code; everyone else gets the free demo. Unset: everything works (local use).
+ */
+function access_required(): bool
+{
+    return env('ACCESS_CODE') !== '';
+}
+
+function access_cookie_value(int $expires): string
+{
+    return $expires . '.' . hash_hmac('sha256', "newsflip-access|$expires", env('ACCESS_CODE'));
+}
+
+function access_granted(): bool
+{
+    if (!access_required()) return true;
+    $c = $_COOKIE['nf_access'] ?? '';
+    if (!is_string($c) || !preg_match('/^(\d{10})\.[0-9a-f]{64}$/', $c, $m)) return false;
+    return (int)$m[1] > time() && hash_equals(access_cookie_value((int)$m[1]), $c);
+}
+
+/** This visitor, as a hash (raw IP addresses are never written to disk). */
+function client_key(): string
+{
+    return substr(hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . env('ACCESS_CODE')), 0, 16);
+}
+
+/** Count one use of $key in cache/<file>.json; false (and not counted) once $limit is reached in $period. */
+function counter_hit(string $file, string $key, int $limit, string $period): bool
+{
+    if (!is_dir(NF_ROOT . '/cache')) mkdir(NF_ROOT . '/cache', 0775, true);
+    $fh = fopen(NF_ROOT . "/cache/$file.json", 'c+');
+    if (!$fh || !flock($fh, LOCK_EX)) return false; // fail closed: these guard money
+    $d = json_decode(stream_get_contents($fh) ?: '{}', true) ?: [];
+    if (($d['_period'] ?? '') !== $period) $d = ['_period' => $period];
+    $n = (int)($d[$key] ?? 0);
+    $ok = $n < $limit;
+    if ($ok) {
+        $d[$key] = $n + 1;
+        ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($d));
+    }
+    flock($fh, LOCK_UN); fclose($fh);
+    return $ok;
+}
 
 /** URL other devices on the same Wi-Fi can open. */
 function lan_url(): string

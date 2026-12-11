@@ -28,4 +28,5 @@ if (provider_status()['llm'] && !$budgetNote) {
 }
 $line ??= fixture_comeback($reaction);
 $_SESSION['comebacks'][$jokeId] = $line;
+$_SESSION['comebackReactions'][$jokeId] = $reaction; // sets the comeback's tone of voice
 json_out(['jokeId' => $jokeId, 'reaction' => $reaction, 'line' => $line, 'mode' => $mode, 'note' => $note]);

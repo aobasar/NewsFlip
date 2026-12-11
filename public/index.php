@@ -1,7 +1,14 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
 $ps = provider_status();
-$lan = lan_url();
+$static = nf_static_build(); // the key-free public demo (scripts/build-demo.php)
+$fixtures = json_decode((string)file_get_contents(NF_ROOT . '/data/fixtures.json'), true);
+$demoVoices = [];
+if ($static) {
+    $demoVoices = json_decode((string)@file_get_contents(NF_ROOT . '/data/demo-voice/manifest.json'), true) ?: [];
+    $ps = ['demoOnly' => true, 'locked' => false, 'news' => false, 'llm' => false, 'llmProvider' => '', 'voice' => (bool)$demoVoices, 'agent' => false];
+}
+$lan = $static ? env('DEMO_PUBLIC_URL') : lan_url();
 $config = [
     'version' => NF_VERSION,
     'lanUrl' => $lan,
@@ -10,12 +17,24 @@ $config = [
     'styles' => NF_STYLES,
     'pauseMs' => env_int('PUNCHLINE_PAUSE_MS', 1100),
     'reactionTimeoutMs' => env_int('REACTION_TIMEOUT_MS', 9000),
-    'introLines' => json_decode((string)file_get_contents(NF_ROOT . '/data/fixtures.json'), true)['intros'] ?? [],
+    'introLines' => $fixtures['intros'] ?? [],
+    'talk' => $fixtures['talk'] ?? [],   // the comedian's off-script lines (early reaction, idle tour, demo outro)
+    'liveMaxSeconds' => env_int('LIVE_MAX_SECONDS', 15),
+    'static' => $static,
+    'demo' => $static ? ['jokes' => $fixtures['jokes'], 'comebacks' => $fixtures['comebacks'], 'segues' => $fixtures['segues'], 'voices' => $demoVoices] : null,
 ];
-$liveAny = $ps['llm'] || $ps['voice'] || $ps['agent'];
+$liveAny = !$static && ($ps['llm'] || $ps['voice'] || $ps['agent']);
+$demoNote = $static
+    ? 'Demo: pre-recorded fictional jokes. No live AI runs on this page.'
+    : 'Demo mode: fictional jokes, browser voice, synthetic sound effects.';
 $pillText = $liveAny ? 'LIVE AI' : ($ps['news'] ? 'DEMO · NEWS' : 'DEMO');
 $viaTailscale = str_contains($lan, '.ts.net');
-header('Cache-Control: no-store');
+// The address under the QR code: no scheme or "www.", on one line.
+function qr_label(string $url): string
+{
+    return htmlspecialchars(preg_replace('#^https?://(www\.)?|/$#', '', $url));
+}
+if (!$static) header('Cache-Control: no-store');
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -82,7 +101,15 @@ header('Cache-Control: no-store');
 
       <div class="controls">
         <button class="btn btn-primary" id="btnStart" type="button"><span aria-hidden="true">▶</span> Start show</button>
-        <button class="btn" id="btnLive" type="button" title="Talk to the comedian with your microphone"><span aria-hidden="true">🎤</span> Talk live</button>
+        <?php if (!$static): ?>
+        <button class="btn" id="btnLive" type="button" title="Talk to the comedian with your microphone (<?= $config['liveMaxSeconds'] ?> s)"><span aria-hidden="true">🎤</span> Talk live</button>
+        <?php else: ?>
+        <!-- Static demo: no live agent (it costs AI credits per minute). The button stays, as a joke. -->
+        <span class="liveoff">
+          <button class="btn btn-liveoff" id="btnLiveOff" type="button" aria-describedby="liveOffTip"><span aria-hidden="true">🎤</span> Talk live</button>
+          <span class="liveoff-tip" id="liveOffTip" role="status">Mic unplugged to save AI credits. 🔌</span>
+        </span>
+        <?php endif; ?>
         <button class="btn" id="btnNext" type="button" disabled>Next joke</button>
         <button class="btn" id="btnStop" type="button" disabled><span aria-hidden="true">■</span> Stop</button>
       </div>
@@ -91,9 +118,17 @@ header('Cache-Control: no-store');
         <label class="check"><input type="checkbox" id="optVoice" checked> Voice</label>
         <label class="check"><input type="checkbox" id="optFx" checked> Effects</label>
         <label class="check"><input type="checkbox" id="optIntro" checked> Intro</label>
+        <label class="check" title="After the punchline the audience reacts by itself; press a reaction button within a moment to override it"><input type="checkbox" id="optAutoReact" checked> Auto reaction</label>
         <label class="check"><input type="checkbox" id="optAuto" checked> Auto-continue</label>
-        <label class="slider">Voice vol <input type="range" id="volVoice" min="0" max="1" step="0.05" value="0.9"></label>
-        <label class="slider">FX vol <input type="range" id="volFx" min="0" max="1" step="0.05" value="0.6"></label>
+        <label class="check" title="Background music; it gets quieter while the comedian talks"><input type="checkbox" id="optMusic" checked> Music</label>
+        <?php if (!$static): ?>
+        <label class="check" title="The comedian's tone changes with the joke: surprised, excited, deadpan, whispering, laughing at your reaction"><input type="checkbox" id="optExpressive" checked> Expressive voice</label>
+        <?php endif; ?>
+        <div class="sliders">
+          <label class="slider">Voice vol <input type="range" id="volVoice" min="0" max="1" step="0.05" value="0.9"></label>
+          <label class="slider">FX vol <input type="range" id="volFx" min="0" max="1" step="0.05" value="0.6"></label>
+          <label class="slider">Music vol <input type="range" id="volMusic" min="0" max="1" step="0.05" value="0.35"></label>
+        </div>
       </div>
     </section>
 
@@ -140,10 +175,22 @@ header('Cache-Control: no-store');
             <li data-on="<?= $ps['agent'] ? 1 : 0 ?>">Live agent</li>
           </ul>
         </div>
-        <a class="qr" href="<?= htmlspecialchars($lan) ?>" title="Open on another device on the same Wi-Fi">
+        <?php if ($lan !== ''): ?>
+        <a class="qr" href="<?= htmlspecialchars($lan) ?>" title="<?= $static ? 'Open this demo on your phone' : 'Open on another device on the same Wi-Fi' ?>">
           <div class="qr-code" id="qrCode" aria-hidden="true"></div>
-          <div class="qr-text"><strong>Scan to join</strong><span><?= $viaTailscale ? 'Your Tailscale devices' : 'Same Wi-Fi' ?></span><code><?= htmlspecialchars(preg_replace('#^https?://|/$#', '', $lan)) ?></code></div>
+          <div class="qr-text"><strong>Scan to join</strong><span><?= $static ? 'Open on your phone, or visit' : ($viaTailscale ? 'Your Tailscale devices' : 'Same Wi-Fi') ?></span><code><?= qr_label($lan) ?></code></div>
         </a>
+        <?php endif; ?>
+        <?php if ($ps['locked']): ?>
+        <form class="access" id="accessForm" autocomplete="off">
+          <label class="eyebrow" for="accessCode">Judges: access code for live AI</label>
+          <div class="access-row">
+            <input type="password" id="accessCode" maxlength="64" required>
+            <button class="btn" type="submit">Unlock</button>
+          </div>
+          <div class="access-msg" id="accessMsg" role="status"></div>
+        </form>
+        <?php endif; ?>
       </section>
     </aside>
   </main>
@@ -155,7 +202,7 @@ header('Cache-Control: no-store');
 
   <footer class="footer">
     <span>NewsFlip. Satire for entertainment: jokes are comedy, sources link to the real story.</span>
-    <span id="footerStatus"><?= $liveAny ? '' : 'Demo mode: fictional jokes, browser voice, synthetic sound effects.' ?></span>
+    <span id="footerStatus"><?= $liveAny ? '' : $demoNote ?></span>
     <span>v<?= NF_VERSION ?> · Desktop demo</span>
   </footer>
 </div>

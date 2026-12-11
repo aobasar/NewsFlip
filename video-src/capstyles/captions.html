@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Caption styles</title>
+<style>
+@property --sx{syntax:'<number>';inherits:true;initial-value:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;overflow:hidden;font-family:"SF Pro Display",-apple-system,BlinkMacSystemFont,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.frame{position:relative;width:100vw;height:100vh;background:url(bg.jpg) center/cover}
+.cap{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+.w{display:inline-block;white-space:pre}
+/* 0 NOW: the current plain box */
+.s0 .cap{bottom:4.5vmin;font-size:3.7vmin;font-weight:600;color:#fff;background:rgba(0,0,0,.66);padding:1.1vmin 2.4vmin;border-radius:1.4vmin;width:max-content}
+/* 1 KARAOKE */
+.s1 .cap{bottom:6vmin;width:92vw;font-size:6.4vmin;font-weight:900;line-height:1.25;color:#fff;
+  text-shadow:0 .5vmin 0 #000,0 0 1.2vmin rgba(0,0,0,.9);-webkit-text-stroke:.35vmin #000;paint-order:stroke fill}
+.s1 .w{padding:0 .6vmin;border-radius:1vmin}
+/* 2 POP WORDS */
+.s2 .cap{bottom:12vmin;width:96vw;height:16vmin}
+.s2 .chunk{position:absolute;left:0;right:0;bottom:0;font-size:11vmin;font-weight:900;letter-spacing:-.01em;text-transform:uppercase;color:#fff;
+  -webkit-text-stroke:.5vmin #000;paint-order:stroke fill;text-shadow:0 .9vmin 0 #000;opacity:0}
+.s2 .chunk.hot{color:#f4c461}
+.s2 .emo{position:absolute;left:50%;bottom:16vmin;font-size:10vmin;opacity:0}
+/* 3 HIGHLIGHTER */
+.s3 .cap{bottom:7vmin;width:max-content;max-width:92vw}
+.s3 .line{position:relative;display:block;margin:1vmin auto;width:max-content;font-size:5.6vmin;font-weight:850;color:#141414;padding:.4vmin 2vmin;transform:rotate(-1.5deg)}
+.s3 .line::before{content:"";position:absolute;inset:0;background:#f4c461;border-radius:.6vmin;transform-origin:left;transform:scaleX(var(--sx,0));z-index:-1;box-shadow:0 .8vmin 2vmin rgba(0,0,0,.5)}
+.s3 .line .w{opacity:0}
+.s3 .w.key{color:#c0281f;text-decoration:underline wavy #c0281f;text-decoration-thickness:.45vmin;text-underline-offset:1vmin}
+/* 4 BREAKING NEWS lower third */
+.s4 .cap{left:0;transform:none;bottom:6vmin;display:flex;align-items:stretch;height:11vmin;width:92vw;margin-left:4vw;box-shadow:0 1.5vmin 4vmin rgba(0,0,0,.6)}
+.s4 .lab{display:flex;align-items:center;padding:0 2.6vmin;background:#d8453c;color:#fff;font-weight:900;font-size:3.2vmin;letter-spacing:.08em;white-space:nowrap}
+.s4 .lab i{width:1.6vmin;height:1.6vmin;border-radius:50%;background:#fff;margin-right:1.4vmin;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.2}}
+.s4 .bar{flex:1;display:flex;align-items:center;padding:0 2.6vmin;background:#f6f4ef;color:#111;font-weight:800;font-size:4.8vmin;white-space:nowrap;overflow:hidden}
+.s4 .w{opacity:0;margin-right:1.3vmin}
+.s4 .w.key{color:#d8453c}
+/* 5 ROBOT BUBBLE */
+.s5 .bot{position:absolute;left:3vmin;bottom:2vmin;height:34vmin;transform-origin:50% 100%}
+.s5 .cap{left:28vmin;transform:none;bottom:20vmin;max-width:64vw;background:#fff;color:#141414;border-radius:3vmin;padding:2.2vmin 3.2vmin;font-size:5vmin;font-weight:850;line-height:1.25;box-shadow:0 1.5vmin 4vmin rgba(0,0,0,.55);text-align:left;opacity:0}
+.s5 .cap::after{content:"";position:absolute;left:-2.6vmin;bottom:3vmin;border:2vmin solid transparent;border-right:3.4vmin solid #fff;border-left:0}
+.s5 .w{opacity:0}
+.s5 .w.key{color:#d8453c}
+</style></head>
+<body>
+<div class="frame" id="f"></div>
+<script>
+const st = +(new URLSearchParams(location.search).get('style') || 0);
+document.body.className = 's' + st;
+const f = document.getElementById('f');
+const O = 0.3;                         // voice starts 0.3 s into the clip
+const W = [['First', 0], ['hour?', .45], ['They', 1.37], ['were', 1.6], ['laughing', 1.85, 'key'], ['too', 2.4], ['hard', 2.65], ['to', 2.95], ['work.', 3.05]];
+const END = 3.6, T = 4600;             // phrase end, clip length (ms)
+const at = (s) => (s + O) * 1000;
+const anim = (el, frames, t, dur, opt = {}) => el.animate(frames, { delay: at(t), duration: dur, fill: 'both', easing: opt.easing || 'cubic-bezier(.2,.8,.2,1)' });
+const span = (txt, cls) => { const s = document.createElement('span'); s.className = 'w' + (cls ? ' ' + cls : ''); s.textContent = txt; return s; };
+
+if (st === 0) {
+  const c = document.createElement('div'); c.className = 'cap';
+  c.textContent = 'First hour? They were laughing too hard to work.'; f.appendChild(c);
+  anim(c, [{ opacity: 0 }, { opacity: 1 }], 0, 250);
+}
+if (st === 1) {
+  const c = document.createElement('div'); c.className = 'cap'; f.appendChild(c);
+  W.forEach(([w, t, k], i) => {
+    const s = span(w); c.appendChild(s); if (i < W.length - 1) c.appendChild(document.createTextNode(' '));
+    const next = i < W.length - 1 ? W[i + 1][1] : END;
+    s.animate([{ opacity: .35 }, { opacity: .35 }], { duration: at(t), fill: 'both' });
+    anim(s, [{ opacity: .35, color: '#fff', transform: 'scale(1)', background: 'transparent' },
+             { opacity: 1, color: '#fff', transform: 'scale(1.18)', background: k ? '#d8453c' : 'transparent', offset: .15 },
+             { opacity: 1, color: k ? '#fff' : '#f4c461', transform: 'scale(1.12)', background: k ? '#d8453c' : 'transparent', offset: .8 },
+             { opacity: 1, color: '#fff', transform: 'scale(1)', background: 'transparent' }], t, (next - t) * 1000);
+  });
+  const e = document.createElement('span'); e.textContent = '😂'; e.style.cssText = 'display:inline-block;-webkit-text-stroke:0;margin:0 .4vmin';
+  c.insertBefore(e, [...c.querySelectorAll('.w')][5]);
+  anim(e, [{ opacity: 0, transform: 'scale(.2) rotate(-30deg)' }, { opacity: 1, transform: 'scale(1.3) rotate(10deg)', offset: .6 }, { opacity: 1, transform: 'scale(1)' }], 1.95, 450);
+  e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: at(1.95), fill: 'backwards' });
+}
+if (st === 2) {
+  const c = document.createElement('div'); c.className = 'cap'; f.appendChild(c);
+  const C = [['First hour?', 0, 1.3], ['They were', 1.37, 1.8], ['laughing', 1.85, 2.38, 'hot'], ['too hard', 2.4, 2.93], ['to work.', 2.95, END + .5]];
+  C.forEach(([txt, a, b, hot], i) => {
+    const d = document.createElement('div'); d.className = 'chunk' + (hot ? ' hot' : ''); d.textContent = txt; c.appendChild(d);
+    const r = (i % 2 ? 3 : -3) + 'deg';
+    anim(d, [{ opacity: 0, transform: `scale(.4) rotate(${r})` }, { opacity: 1, transform: `scale(1.15) rotate(${r})`, offset: .12 },
+             { opacity: 1, transform: `scale(1) rotate(${r})`, offset: .25 }, { opacity: 1, transform: `scale(1) rotate(${r})`, offset: .95 },
+             { opacity: 0, transform: `scale(.9) rotate(${r})` }], a, (b - a) * 1000, { easing: 'linear' });
+  });
+  const e = document.createElement('div'); e.className = 'emo'; e.textContent = '😂'; c.appendChild(e);
+  anim(e, [{ opacity: 0, transform: 'translateX(-50%) translateY(4vmin) scale(.3)' }, { opacity: 1, transform: 'translateX(-50%) translateY(-1vmin) scale(1.2)', offset: .2 },
+           { opacity: 1, transform: 'translateX(-50%) scale(1) rotate(-8deg)', offset: .5 }, { opacity: 1, transform: 'translateX(-50%) scale(1) rotate(8deg)', offset: .8 },
+           { opacity: 0, transform: 'translateX(-50%) scale(.8)' }], 1.85, 1100, { easing: 'ease-out' });
+}
+if (st === 3) {
+  const c = document.createElement('div'); c.className = 'cap'; f.appendChild(c);
+  const L = [[0, 2], [2, 9]];
+  L.forEach(([a, b]) => {
+    const line = document.createElement('div'); line.className = 'line'; c.appendChild(line);
+    W.slice(a, b).forEach(([w, t, k], i) => {
+      const s = span(w, k); line.appendChild(s); if (i < b - a - 1) line.appendChild(document.createTextNode(' '));
+      anim(s, [{ opacity: 0, transform: 'translateY(1vmin)' }, { opacity: 1, transform: 'none' }], t, 180);
+    });
+    anim(line, [{ '--sx': 0 }, { '--sx': 1 }], W[a][1] - .05, 260);
+  });
+}
+if (st === 4) {
+  const c = document.createElement('div'); c.className = 'cap';
+  c.innerHTML = '<div class="lab"><i></i>BREAKING</div><div class="bar"></div>'; f.appendChild(c);
+  anim(c, [{ transform: 'translateX(-110%)' }, { transform: 'none' }], -.25, 350);
+  const bar = c.querySelector('.bar');
+  W.forEach(([w, t, k], i) => {
+    const s = span(w, k); bar.appendChild(s); if (i < W.length - 1) bar.appendChild(document.createTextNode(' '));
+    anim(s, [{ opacity: 0 }, { opacity: 1 }], t, 90, { easing: 'linear' });
+  });
+}
+if (st === 5) {
+  const bot = document.createElement('img'); bot.className = 'bot'; bot.src = '../v3/robot.png'; f.appendChild(bot);
+  bot.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg) translateY(-1vmin)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }],
+    { duration: 700, iterations: 6, delay: 300, easing: 'ease-in-out' });
+  const c = document.createElement('div'); c.className = 'cap'; f.appendChild(c);
+  anim(c, [{ opacity: 0, transform: 'scale(.5)', transformOrigin: '0 100%' }, { opacity: 1, transform: 'scale(1.06)', offset: .7 }, { opacity: 1, transform: 'scale(1)' }], -.1, 320);
+  W.forEach(([w, t, k], i) => {
+    const s = span(k ? w + ' 😂' : w, k); c.appendChild(s); if (i < W.length - 1) c.appendChild(document.createTextNode(' '));
+    anim(s, [{ opacity: 0, transform: 'translateY(1.2vmin) scale(.8)' }, { opacity: 1, transform: 'none' }], t, 200);
+  });
+}
+</script>
+</body></html>

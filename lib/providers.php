@@ -32,6 +32,7 @@ function fixture_joke(string $category, array $excludeIds): array
         'id' => $j['id'], 'category' => $category, 'mode' => 'demo', 'source' => null,
         'sourceSummary' => null,
         'setup' => $j['setup'], 'punchline' => $j['punchline'], 'effect' => $j['effect'], 'satire' => true,
+        'tone' => $j['tone'] ?? 'surprised',
         'note' => 'Fictional demo joke, not a news report.',
     ];
 }
@@ -40,6 +41,50 @@ function fixture_comeback(string $reaction): string
 {
     $pool = fixtures()['comebacks'][$reaction] ?? fixtures()['comebacks']['none'];
     return $pool[array_rand($pool)];
+}
+
+/** A canned bridge line into the next joke (demo jokes, or when the AI wrote none). */
+function fixture_segue(string $style, bool $topicChanged): string
+{
+    $s = fixtures()['segues'][$style] ?? fixtures()['segues']['standup'];
+    $pool = $topicChanged ? $s['newTopic'] : $s['next'];
+    return $pool[array_rand($pool)];
+}
+
+// ============================================================= expressive voice
+// Eleven v3/v4 models read bracketed audio tags ([surprised], [laughs] …) as performance direction.
+// The tag is added only to the text sent to the voice; captions and the session keep the plain line.
+
+function tts_supports_tags(): bool
+{
+    return (bool)preg_match('/^eleven_v[34]/', env('ELEVENLABS_TTS_MODEL_ID'));
+}
+
+/** How a line should sound: style first (deadpan stays flat, sports stays loud), then the joke's tone or the reaction. */
+function delivery_tag(string $style, string $part, string $tone = '', string $reaction = ''): string
+{
+    if ($style === 'deadpan') return '[flatly]';
+    $tag = match ($part) {
+        'intro' => ['anchor' => 'dramatically', 'sports' => 'shouting excitedly'][$style] ?? 'excited',
+        'segue' => $style === 'sports' ? 'energetic' : 'upbeat',
+        'setup' => ['anchor' => 'serious', 'sports' => 'energetic'][$style] ?? 'curious',
+        'punchline' => ['surprised' => 'surprised', 'excited' => 'excitedly', 'deadpan' => 'deadpan',
+                        'whisper' => 'whispers', 'mischievous' => 'mischievously'][$tone] ?? 'playfully',
+        'comeback' => ['laugh' => 'laughs', 'applause' => 'proudly', 'boo' => 'mock offended', 'crickets' => 'awkwardly',
+                       'silence' => 'nervously', 'rimshot' => 'playfully', 'none' => 'casually'][$reaction] ?? 'casually',
+        'early' => 'surprised',
+        'about' => 'cheerfully',
+        'outro' => 'excited',
+        default => '',
+    };
+    if ($style === 'sports' && $part === 'punchline' && in_array($tone, ['deadpan', 'whisper'], true)) $tag = 'excitedly';
+    return $tag === '' ? '' : "[$tag]";
+}
+
+function expressive_text(string $text, string $style, string $part, string $tone = '', string $reaction = ''): string
+{
+    $tag = delivery_tag($style, $part, $tone, $reaction);
+    return $tag === '' ? $text : "$tag $text";
 }
 
 function intro_line(string $style, string $category): string
@@ -225,16 +270,20 @@ function validate_joke_output(mixed $d): ?string
         if (mb_strlen($d[$k]) > $max) return "$k too long";
     }
     if (!in_array($d['effect'] ?? null, NF_EFFECTS, true)) return 'effect invalid';
+    if (isset($d['segue']) && (!is_string($d['segue']) || mb_strlen($d['segue']) > 120)) return 'segue too long';
+    if (isset($d['tone']) && !in_array($d['tone'], NF_TONES, true)) return 'tone invalid';
     return null;
 }
 
 /** Ask the LLM for a joke about one vetted article (or a generic topic joke when $article is null). */
-function llm_joke(string $category, string $style, ?array $article, array $recentSetups): array
+function llm_joke(string $category, string $style, ?array $article, array $recentSetups, ?array $previous = null): array
 {
     $input = [
         'category' => NF_CATEGORIES[$category]['label'],
         'style' => NF_STYLES[$style],
         'recentSetupsToAvoid' => array_slice($recentSetups, -6),
+        'previousJoke' => $previous ? ['setup' => $previous['setup'], 'punchline' => $previous['punchline']] : null,
+        'topicChanged' => $previous ? ($previous['category'] ?? $category) !== $category : false,
         'source' => $article ? [
             'title' => $article['title'],
             'description' => $article['description'],
