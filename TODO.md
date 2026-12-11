@@ -2,10 +2,6 @@
 <!-- format: ../Touchpoint/AOB/todo-system-spec.md · numbers never change · next: #6 -->
 
 ## now
-- [ ] #3 ⭕ Portfolio video credits use first names only
-      The published videos (aobasar.com/projects/NewsFlip/video/) may still show both full names (with surnames).
-      The sources now say "Ahmet & Cesar" (`video-src/titles/titles.html`, `video-src/v3/scenes.html`):
-      rebuild the videos (`video-src/README.md`) and redeploy (`./scripts/deploy-demo.sh`) if the old title shows.
 
 ## later
 
@@ -19,5 +15,6 @@
       before GitHub's push protection sees it.
 
 ## done
+- [x] #3 ✅ Portfolio video credits: the published videos show no surnames (checked by the user), no rebuild needed — 2026-12-10
 - [x] #2 ✅ Cesar OK'd the team photo; the video and photo were shared — 2026-12-10
 - [x] #1 ✅ GitHub repo public: current version pushed; deploy server, agent hosts and tailnet URL moved to `.env.local` / `CLAUDE.local.md`; `dist/` and team photo ignored; README trademark note; first names only; description, website, topics; secret scanning + push protection on — 2026-12-10
