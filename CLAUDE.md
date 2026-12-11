@@ -103,6 +103,8 @@ Anthropic joke writer (no key), a person actually talking to the live agent end 
 
 ## Git
 
-Repo: https://github.com/aobasar/NewsFlip (branch `main`). Author `Ahmet Basar <9959180+aobasar@users.noreply.github.com>`
-(never the real email); ask before committing or pushing. The repo is meant to be public: no hostnames, IPs, server paths
-or keys in tracked files. Private details go in `CLAUDE.local.md` or `.env.local` (both git-ignored).
+Repo: https://github.com/aobasar/NewsFlip (branch `main`), **public since 2026-12-10**, with GitHub secret scanning and
+push protection on. Author `Ahmet Basar <9959180+aobasar@users.noreply.github.com>` (never the real email); ask before
+committing or pushing. No hostnames, IPs, server paths or keys in tracked files: private details go in `CLAUDE.local.md`
+or `.env.local` (both git-ignored). Credit the team by first names only ("Ahmet & Cesar"), no surnames; no photos of
+people without their OK. Open items: `TODO.md`.
